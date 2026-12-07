@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>星枢模拟器 · 星宿扭蛋抽卡</title>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..900&family=Noto+Serif:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/>
@@ -326,6 +326,11 @@ body{
   .pull-btns{gap:.6rem;}
   .pull-btn .lbl{font-size:1.05rem;}
 }
+
+button:focus-visible, a:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
+}
 </style>
 </head>
 <body>
@@ -335,11 +340,11 @@ body{
 
   <!-- 顶栏（移动端：标题居中 + 返回 + 图鉴 + 统计） -->
   <header class="topbar">
-    <button class="top-back" id="backBtn" title="返回"><span class="material-symbols-outlined">arrow_back</span></button>
+    <button class="top-back" id="backBtn" title="返回" aria-label="返回"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></button>
     <div class="top-title">星枢模拟器</div>
     <div class="top-actions">
-      <button class="top-act" id="albumBtn" title="图鉴"><span class="material-symbols-outlined">menu_book</span></button>
-      <button class="top-act" id="statsBtn" title="统计"><span class="material-symbols-outlined">bar_chart</span></button>
+      <button class="top-act" id="albumBtn" title="图鉴" aria-label="图鉴"><span class="material-symbols-outlined" aria-hidden="true">menu_book</span></button>
+      <button class="top-act" id="statsBtn" title="统计" aria-label="统计"><span class="material-symbols-outlined" aria-hidden="true">bar_chart</span></button>
     </div>
   </header>
 
@@ -357,11 +362,11 @@ body{
   <!-- 中下部信息条 -->
   <section class="info-row">
     <div class="info-pill">
-      <span class="material-symbols-outlined">auto_awesome</span>
+      <span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>
       累计抽卡 <b id="totalDraw">0</b> 次
     </div>
     <div class="info-pill">
-      <span class="material-symbols-outlined">diamond</span>
+      <span class="material-symbols-outlined" aria-hidden="true">diamond</span>
       星轨结晶 <b id="crystalBalance">0</b>
     </div>
   </section>
@@ -379,7 +384,7 @@ body{
     <div class="result-backdrop" id="resultBackdrop"></div>
     <button class="result-skip" id="resultClose">确认</button>
     <div class="result-container" id="resultContainer"></div>
-    <button class="again-btn" id="drawAgain"><span class="material-symbols-outlined">autorenew</span>再抽一次</button>
+    <button class="again-btn" id="drawAgain"><span class="material-symbols-outlined" aria-hidden="true">autorenew</span>再抽一次</button>
   </div>
   <div class="burst" id="burst"></div>
   <div class="ur-burst" id="urBurstId"></div>
@@ -387,11 +392,11 @@ body{
   <!-- 图鉴弹窗 -->
   <div class="modal" id="albumModal">
     <div class="modal-card">
-      <div class="modal-header"><span class="modal-title">星宿图鉴</span><button class="modal-close" id="albumClose">✕</button></div>
+      <div class="modal-header"><span class="modal-title">星宿图鉴</span><button class="modal-close" id="albumClose" aria-label="关闭">✕</button></div>
       <div class="modal-body" style="padding:0;">
         <div class="album-hero">
           <div class="album-hero-left">
-            <div class="h-icon"><span class="material-symbols-outlined">auto_awesome_mosaic</span></div>
+            <div class="h-icon"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome_mosaic</span></div>
             <h2>天体图鉴</h2>
             <p>览尽星辰变幻，收集四象灵力。解锁所有星宿以觉醒远古神话之源。</p>
           </div>
@@ -402,10 +407,10 @@ body{
         </div>
         <div class="album-toolbar">
           <div class="album-filters" id="albumFilters"></div>
-          <div class="album-sort" id="albumSort"><span>排序</span><span class="material-symbols-outlined">sort</span></div>
+          <div class="album-sort" id="albumSort"><span>排序</span><span class="material-symbols-outlined" aria-hidden="true">sort</span></div>
         </div>
         <div class="album-grid" id="albumGrid"></div>
-        <div class="album-expand"><button id="albumExpand"><span class="material-symbols-outlined">expand_more</span>展开星图</button></div>
+        <div class="album-expand"><button id="albumExpand"><span class="material-symbols-outlined" aria-hidden="true">expand_more</span>展开星图</button></div>
         <div class="bond-grid" id="bondList"></div>
       </div>
     </div>
@@ -419,7 +424,7 @@ body{
         <div class="df-icon" id="detailIcon"></div>
       </div>
       <div class="detail-body">
-        <button class="d-close" id="detailClose"><span class="material-symbols-outlined">close</span></button>
+        <button class="d-close" id="detailClose" aria-label="关闭"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
         <div class="detail-tags">
           <span class="detail-tag-r" id="detailTagR">UR</span>
           <span class="detail-sub" id="detailSub">东方青龙 · 第一宿</span>
@@ -432,14 +437,14 @@ body{
         </div>
         <div class="detail-skill">
           <div class="ds-head">
-            <div class="ds-ico"><span class="material-symbols-outlined" id="detailSkillIco">eco</span></div>
+            <div class="ds-ico"><span class="material-symbols-outlined" id="detailSkillIco" aria-hidden="true">eco</span></div>
             <div><div class="ds-name" id="detailSkillName"></div><div class="ds-type">被动技能</div></div>
           </div>
           <div class="ds-desc" id="detailSkillDesc"></div>
         </div>
         <div class="detail-actions">
           <button class="da-primary">设为展示</button>
-          <button class="da-ghost"><span class="material-symbols-outlined">share</span></button>
+          <button class="da-ghost" aria-label="分享"><span class="material-symbols-outlined" aria-hidden="true">share</span></button>
         </div>
       </div>
     </div>
@@ -448,9 +453,9 @@ body{
   <!-- 统计弹窗 -->
   <div class="modal" id="statsModal">
     <div class="modal-card">
-      <div class="modal-header"><span class="modal-title">抽卡统计</span><button class="modal-close" id="statsClose">✕</button></div>
+      <div class="modal-header"><span class="modal-title">抽卡统计</span><button class="modal-close" id="statsClose" aria-label="关闭">✕</button></div>
       <div class="modal-body"><div class="stat-grid" id="statGrid"></div></div>
-      <div class="modal-footer"><button class="reset-btn" id="resetBtn"><span class="material-symbols-outlined">restart_alt</span>重置数据</button></div>
+      <div class="modal-footer"><button class="reset-btn" id="resetBtn"><span class="material-symbols-outlined" aria-hidden="true">restart_alt</span>重置数据</button></div>
     </div>
   </div>
 
@@ -601,7 +606,7 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => Array.from(document.querySelectorAll(s));
 
 function cardIcon(card){
-  if (card.img) return `<img class="card-art" src="${card.img}" alt="${card.name}" onerror="var c=this.closest('.has-img'); if(c){c.classList.remove('has-img');} this.style.display='none';">`;
+  if (card.img) return `<img class="card-art" src="${card.img}" alt="${card.name}" width="670" height="1000" onerror="var c=this.closest('.has-img'); if(c){c.classList.remove('has-img');} this.style.display='none';">`;
   if (card.type === 'zodiac') return `<div class="z-sym">${ZODIAC_SYMBOL[card.name] || '✦'}</div>`;
   if (card.type === 'fusion') return BEAST_SVG.fusion;
   return BEAST_SVG[card.group];
@@ -622,7 +627,7 @@ function cardFace(card){
 function renderResultCard(card, big){
   return `<div class="flip-card ${big?'big':''} ${card.img?'has-img':''} rarity-${card.rarity}">
     <div class="fc-inner">
-      <div class="fc-back"><span class="material-symbols-outlined">auto_awesome</span></div>
+      <div class="fc-back"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span></div>
       <div class="fc-front">${cardFace(card)}</div>
     </div>
   </div>`;
@@ -742,7 +747,7 @@ function albumCardHTML(c, owned) {
   if (!owned) {
     return `<div class="${cls}" data-id="${c.id}">
       <div class="ac-bg">${cardIcon(c)}</div>
-      <div class="ac-lock"><span class="material-symbols-outlined">lock</span></div>
+      <div class="ac-lock"><span class="material-symbols-outlined" aria-hidden="true">lock</span></div>
       <div class="ac-unlock">未解锁</div>
     </div>`;
   }

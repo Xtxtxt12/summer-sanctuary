@@ -2,16 +2,18 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#fcf9f8" id="themeColor">
     <title>夏天 · 创作工作台</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap">
     <link rel="stylesheet" href="css/style.css?v=20260731ax">
 </head>
 <body>
+    <a class="skip-link" href="#mainContent">跳到主内容</a>
     <div id="app">
         <!-- 流体渐变背景 -->
         <div class="st-blob st-blob--blue"></div>
@@ -22,26 +24,37 @@
         <header id="topbar">
             <div class="inner">
                 <div class="st-search-wrap">
-                    <span class="material-symbols-outlined icon">search</span>
-                    <input type="text" class="st-search-input" id="globalSearch" placeholder="搜索单词、释义…" maxlength="40">
+                    <span class="material-symbols-outlined icon" aria-hidden="true">search</span>
+                    <input type="text" class="st-search-input" id="globalSearch" aria-label="全局搜索" placeholder="搜索单词、释义…" maxlength="40">
                 </div>
                 <button class="st-btn-icon" id="themeToggle" aria-label="切换主题">
-                    <span class="material-symbols-outlined" id="themeIcon">light_mode</span>
+                    <span class="material-symbols-outlined" id="themeIcon" aria-hidden="true">light_mode</span>
                 </button>
                 <button class="st-btn-icon" id="settingsBtn" aria-label="设置">
-                    <span class="material-symbols-outlined">settings</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">settings</span>
                 </button>
                 <div class="st-avatar">夏</div>
             </div>
         </header>
 
         <!-- 主内容区 -->
-        <main class="st-main" id="mainContent">
+        <main class="st-main" id="mainContent" tabindex="-1">
             <div class="page-container" id="pageContainer">
 
                 <!-- ===================== 每日单词 ===================== -->
                 <section class="page active" id="page-words">
                     <div class="st-content">
+                        <!-- 开场：主标题 -->
+                        <header class="st-hero">
+                            <p class="st-hero-eyebrow">夏天 · 创作工作台</p>
+                            <h1 class="st-hero-title">今天，先记一个词。</h1>
+                            <p class="st-hero-sub">每日单词、四级词汇、作文本都在这里；手气好的时候，去星枢抽一张卡。</p>
+                            <div class="st-hero-actions">
+                                <button class="st-hero-primary" type="button" onclick="window.App && App.switchPage('inspire')"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>去抽一张卡</button>
+                                <a class="st-hero-ghost" href="#wordStudyView">今日单词 ↓</a>
+                            </div>
+                        </header>
+
                         <div class="tab-row" id="wordBankTabs">
                             <button class="tab-chip active" data-bank="daily">基础词汇</button>
                             <button class="tab-chip" data-bank="cet4">四级词汇</button>
@@ -54,17 +67,17 @@
                         <div id="wordStudyView">
                             <div class="word-study-header">
                                 <button class="word-back-btn" id="wordBackBtn" aria-label="返回">
-                                    <span class="material-symbols-outlined">arrow_back_ios_new</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">arrow_back_ios_new</span>
                                 </button>
                                 <div class="word-progress-row">
                                     <div class="word-progress-top" id="wordProgressTop">0 / 0</div>
-                                    <button class="word-review-btn" id="wordReviewBtn" disabled aria-label="本组复习"><span class="material-symbols-outlined">fact_check</span>本组复习</button>
+                                    <button class="word-review-btn" id="wordReviewBtn" disabled aria-label="本组复习"><span class="material-symbols-outlined" aria-hidden="true">fact_check</span>本组复习</button>
                                 </div>
                                 <div class="word-header-actions">
-                                    <button class="word-icon-btn" id="wordSearchToggleBtn" aria-label="搜索"><span class="material-symbols-outlined">search</span></button>
-                                    <button class="word-icon-btn" id="wordSpeakBtn" aria-label="朗读"><span class="material-symbols-outlined">volume_up</span></button>
-                                    <button class="word-icon-btn" id="saveWordBtn" aria-label="收藏"><span class="material-symbols-outlined">star</span></button>
-                                    <button class="word-icon-btn" id="wordMoreBtn" aria-label="更多"><span class="material-symbols-outlined">more_vert</span></button>
+                                    <button class="word-icon-btn" id="wordSearchToggleBtn" aria-label="搜索"><span class="material-symbols-outlined" aria-hidden="true">search</span></button>
+                                    <button class="word-icon-btn" id="wordSpeakBtn" aria-label="朗读"><span class="material-symbols-outlined" aria-hidden="true">volume_up</span></button>
+                                    <button class="word-icon-btn" id="saveWordBtn" aria-label="收藏"><span class="material-symbols-outlined" aria-hidden="true">star</span></button>
+                                    <button class="word-icon-btn" id="wordMoreBtn" aria-label="更多"><span class="material-symbols-outlined" aria-hidden="true">more_vert</span></button>
                                 </div>
                             </div>
 
@@ -81,7 +94,7 @@
                                 <div class="word-phonetic-row" id="wordPhoneticRow">
                                     <span class="word-phonetic-tag">美</span>
                                     <span class="word-phonetic" id="wordPhonetic"></span>
-                                    <button class="word-mini-speak" id="wordMiniSpeakBtn" aria-label="朗读"><span class="material-symbols-outlined">play_arrow</span></button>
+                                    <button class="word-mini-speak" id="wordMiniSpeakBtn" aria-label="朗读"><span class="material-symbols-outlined" aria-hidden="true">play_arrow</span></button>
                                 </div>
                                 <div class="word-meaning" id="wordMeaning"></div>
 
@@ -89,7 +102,7 @@
                                     <div class="word-example-head">
                                         <span class="word-example-label">Example</span>
                                         <button class="word-example-random" id="wordRandomExampleBtn">
-                                            <span class="material-symbols-outlined">shuffle</span>随机例句
+                                            <span class="material-symbols-outlined" aria-hidden="true">shuffle</span>随机例句
                                         </button>
                                     </div>
                                     <div class="word-example-en" id="wordExample"></div>
@@ -106,7 +119,7 @@
                         <!-- 本组复习视图（20 词平铺） -->
                         <div id="wordReviewView" style="display:none;">
                             <div class="word-review-header">
-                                <button class="word-back-btn" id="reviewBackBtn" aria-label="返回"><span class="material-symbols-outlined">arrow_back_ios_new</span></button>
+                                <button class="word-back-btn" id="reviewBackBtn" aria-label="返回"><span class="material-symbols-outlined" aria-hidden="true">arrow_back_ios_new</span></button>
                                 <div class="word-review-title">本组复习</div>
                                 <label class="word-review-hide"><input type="checkbox" id="reviewHideMastered"> 隐藏已掌握</label>
                             </div>
@@ -117,10 +130,10 @@
                         <div id="wordSearchView" style="display:none;">
                             <div class="word-search-header">
                                 <button class="word-back-btn" id="wordSearchBackBtn" aria-label="返回">
-                                    <span class="material-symbols-outlined">arrow_back_ios_new</span>
+                                    <span class="material-symbols-outlined" aria-hidden="true">arrow_back_ios_new</span>
                                 </button>
-                                <input type="text" class="word-search-input" id="wordSearchInput" placeholder="输入英文或中文释义搜索…" maxlength="40">
-                                <button class="word-search-clear" id="wordSearchClear"><span class="material-symbols-outlined">close</span></button>
+                                <input type="text" class="word-search-input" id="wordSearchInput" aria-label="搜索单词" placeholder="输入英文或中文释义搜索…" maxlength="40">
+                                <button class="word-search-clear" id="wordSearchClear" aria-label="清除搜索"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
                             </div>
                             <div class="word-search-results" id="wordSearchResults"></div>
                         </div>
@@ -128,9 +141,9 @@
                         <!-- 我的词汇本视图 -->
                         <div id="wordbookListView" style="display:none;">
                             <div class="wordbook-add-bar">
-                                <input type="text" id="cwWord" placeholder="单词" maxlength="40">
-                                <input type="text" id="cwPhonetic" placeholder="音标" maxlength="40">
-                                <input type="text" id="cwMeaning" placeholder="中文释义" maxlength="120">
+                                <input type="text" id="cwWord" aria-label="新单词" placeholder="单词" maxlength="40">
+                                <input type="text" id="cwPhonetic" aria-label="音标" placeholder="音标" maxlength="40">
+                                <input type="text" id="cwMeaning" aria-label="中文释义" placeholder="中文释义" maxlength="120">
                                 <button class="btn-primary" id="addCustomWordBtn">添加</button>
                             </div>
                             <div class="wordbook-list" id="wordbookList"></div>
@@ -139,7 +152,7 @@
                         <!-- 作文本视图 -->
                         <div id="essayView" style="display:none;">
                             <div class="essay-toolbar">
-                                <input type="text" class="essay-search" id="essaySearch" placeholder="搜索作文（英文 / 中文）…" maxlength="60">
+                                <input type="text" class="essay-search" id="essaySearch" aria-label="搜索作文" placeholder="搜索作文（英文 / 中文）…" maxlength="60">
                                 <button class="btn-ghost essay-cat-manage" id="essayCatManageBtn">分类管理</button>
                                 <button class="btn-ghost essay-wordbook" id="essayWordbookBtn">📚 作文生词本</button>
                                 <button class="btn-primary essay-new" id="essayNewBtn">＋ 新建作文</button>
@@ -167,22 +180,22 @@
                             </div>
                             <div class="st-card stats-summary">
                                 <div class="stats-summary-grid">
-                                    <div class="stats-summary-item"><span class="material-symbols-outlined" style="color:var(--st-primary);font-size:28px;">check_circle</span><b id="statsLearned2">0</b><span>Learned</span></div>
-                                    <div class="stats-summary-item"><span class="material-symbols-outlined" style="color:var(--st-secondary-container);font-size:28px;">local_fire_department</span><b id="statsStreak">1</b><span>Streak</span></div>
-                                    <div class="stats-summary-item"><span class="material-symbols-outlined" style="color:var(--st-morandi-purple);font-size:28px;">target</span><b id="statsAccuracy">--</b><span>Accuracy</span></div>
+                                    <div class="stats-summary-item"><span class="material-symbols-outlined" style="color:var(--st-primary);font-size:28px;" aria-hidden="true">check_circle</span><b id="statsLearned2">0</b><span>Learned</span></div>
+                                    <div class="stats-summary-item"><span class="material-symbols-outlined" style="color:var(--st-secondary-container);font-size:28px;" aria-hidden="true">local_fire_department</span><b id="statsStreak">1</b><span>Streak</span></div>
+                                    <div class="stats-summary-item"><span class="material-symbols-outlined" style="color:var(--st-morandi-purple);font-size:28px;" aria-hidden="true">target</span><b id="statsAccuracy">--</b><span>Accuracy</span></div>
                                 </div>
                             </div>
                             <div class="stats-section">
                                 <div class="st-flex st-justify-between st-items-center" style="margin-bottom:.75rem;">
-                                    <h3 class="st-title-sm">学习日历</h3>
+                                    <h2 class="st-title-sm">学习日历</h2>
                                     <span class="st-label">当日学习时长见下方</span>
                                 </div>
                                 <div class="st-card stats-cal-card">
                                     <div class="st-cal">
                                         <div class="st-cal-head">
-                                            <button class="st-cal-nav" id="statsCalPrev" aria-label="上个月"><span class="material-symbols-outlined">chevron_left</span></button>
+                                            <button class="st-cal-nav" id="statsCalPrev" aria-label="上个月"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>
                                             <span class="st-cal-title" id="statsCalMonthLabel">—</span>
-                                            <button class="st-cal-nav" id="statsCalNext" aria-label="下个月"><span class="material-symbols-outlined">chevron_right</span></button>
+                                            <button class="st-cal-nav" id="statsCalNext" aria-label="下个月"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
                                         </div>
                                         <div class="st-cal-dow"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
                                         <div class="st-cal-grid" id="statsCalGrid"></div>
@@ -199,7 +212,7 @@
                                 </div>
                             </div>
                             <div class="stats-section">
-                                <h3 class="st-title-sm" style="margin-bottom:.75rem;">Milestones</h3>
+                                <h2 class="st-title-sm" style="margin-bottom:.75rem;">Milestones</h2>
                                 <div class="stats-milestones" id="statsMilestones"></div>
                             </div>
                         </div>
@@ -208,11 +221,11 @@
                         <div class="modal-overlay" id="essayEditModal" style="display:none;">
                             <div class="modal-card">
                                 <div class="modal-header">
-                                    <h3 id="essayEditTitle">新建作文</h3>
-                                    <button class="modal-close" id="essayEditClose" aria-label="关闭"><span class="material-symbols-outlined">close</span></button>
+                                    <h2 id="essayEditTitle">新建作文</h2>
+                                    <button class="modal-close" id="essayEditClose" aria-label="关闭"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
                                 </div>
                                 <div class="modal-body">
-                                    <input type="text" id="essayFTitle" class="essay-title-input st-input" placeholder="标题（可选，默认取首句）" maxlength="80">
+                                    <input type="text" id="essayFTitle" aria-label="作文标题" class="essay-title-input st-input" placeholder="标题（可选，默认取首句）" maxlength="80">
                                     <label class="field-label">英文全文</label>
                                     <textarea id="essayFContent" class="st-input st-textarea" rows="7" placeholder="粘贴或输入英文作文…"></textarea>
                                     <label class="field-label">中文翻译</label>
@@ -233,8 +246,8 @@
                         <div class="modal-overlay" id="essayViewModal" style="display:none;">
                             <div class="modal-card">
                                 <div class="modal-header">
-                                    <h3 id="essayViewTitle">作文</h3>
-                                    <button class="modal-close" id="essayViewClose" aria-label="关闭"><span class="material-symbols-outlined">close</span></button>
+                                    <h2 id="essayViewTitle">作文</h2>
+                                    <button class="modal-close" id="essayViewClose" aria-label="关闭"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
                                 </div>
                                 <div class="modal-body" id="essayViewBody"></div>
                                 <div class="modal-footer essay-view-actions">
@@ -250,12 +263,12 @@
                         <div class="modal-overlay" id="essayCatModal" style="display:none;">
                             <div class="modal-card">
                                 <div class="modal-header">
-                                    <h3>分类管理</h3>
-                                    <button class="modal-close" id="essayCatClose" aria-label="关闭"><span class="material-symbols-outlined">close</span></button>
+                                    <h2>分类管理</h2>
+                                    <button class="modal-close" id="essayCatClose" aria-label="关闭"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
                                 </div>
                                 <div class="modal-body">
                                     <div class="add-bar">
-                                        <input type="text" id="essayNewCatName" class="st-input" placeholder="新分类名称" maxlength="20">
+                                        <input type="text" id="essayNewCatName" aria-label="新分类名称" class="st-input" placeholder="新分类名称" maxlength="20">
                                         <button class="btn-primary" id="essayAddCatBtn">添加</button>
                                     </div>
                                     <div class="essay-cat-manage-list" id="essayCatManageList"></div>
@@ -267,8 +280,8 @@
                         <div class="modal-overlay" id="essayMoveModal" style="display:none;">
                             <div class="modal-card">
                                 <div class="modal-header">
-                                    <h3>移动分类</h3>
-                                    <button class="modal-close" id="essayMoveClose" aria-label="关闭"><span class="material-symbols-outlined">close</span></button>
+                                    <h2>移动分类</h2>
+                                    <button class="modal-close" id="essayMoveClose" aria-label="关闭"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
                                 </div>
                                 <div class="modal-body">
                                     <div class="essay-cat-pick" id="essayMoveCats"></div>
@@ -315,7 +328,7 @@
                                 <!-- 顶栏：远航进度 + 当前资金 + 头像 -->
                                 <header class="sn-header">
                                     <div class="sn-h-left">
-                                        <span class="material-symbols-outlined sn-h-sail">sailing</span>
+                                        <span class="material-symbols-outlined sn-h-sail" aria-hidden="true">sailing</span>
                                         <div class="sn-h-text">
                                             <span class="sn-h-label">远航进度</span>
                                             <span class="sn-h-val" id="silkRoundLabel">第 1 / 30 轮</span>
@@ -324,10 +337,10 @@
                                     <div class="sn-h-right">
                                         <div class="sn-h-funds">
                                             <span class="sn-h-label">当前资金</span>
-                                            <div class="sn-h-fund"><span class="material-symbols-outlined">monetization_on</span><span id="silkGold">2000</span></div>
+                                            <div class="sn-h-fund"><span class="material-symbols-outlined" aria-hidden="true">monetization_on</span><span id="silkGold">2000</span></div>
                                         </div>
                                         <button class="sn-h-exit" id="silkExitBtn">离港</button>
-                                        <div class="sn-h-avatar"><span class="material-symbols-outlined">person</span></div>
+                                        <div class="sn-h-avatar"><span class="material-symbols-outlined" aria-hidden="true">person</span></div>
                                     </div>
                                 </header>
 
@@ -335,7 +348,7 @@
                                 <div class="sn-body sn-scroll">
                                     <!-- 四海邮报 状态卡 -->
                                     <section class="sn-status sn-glass">
-                        <div class="sn-news-ic"><span class="material-symbols-outlined">campaign</span></div>
+                        <div class="sn-news-ic"><span class="material-symbols-outlined" aria-hidden="true">campaign</span></div>
                         <div class="sn-news-main">
                             <span class="sn-news-tag">四海邮报</span>
                             <p class="sn-news-text" id="silkNewsText">本港风平浪静，暂无逸闻。</p>
@@ -345,10 +358,10 @@
                                     <!-- 市集行情 -->
                                     <section class="sn-market-sec">
                                         <div class="sn-sec-head">
-                                            <h2 class="sn-sec-title"><span class="material-symbols-outlined">storefront</span>市集行情</h2>
+                                            <h2 class="sn-sec-title"><span class="material-symbols-outlined" aria-hidden="true">storefront</span>市集行情</h2>
                                             <div class="sn-sec-right">
                                                 <span class="sn-port-pill" id="silkPortName">合浦港</span>
-                                                <button class="sn-link-btn" id="silkSortBtn"><span class="material-symbols-outlined">trending_up</span>价格走势</button>
+                                                <button class="sn-link-btn" id="silkSortBtn"><span class="material-symbols-outlined" aria-hidden="true">trending_up</span>价格走势</button>
                                             </div>
                                         </div>
                                         <div class="sn-goods-grid" id="silkGoodsGrid"></div>
@@ -368,7 +381,7 @@
 
                                 <!-- 底部吸附：下一轮 -->
                                 <div class="sn-bottom">
-                                    <button class="sn-next-btn" id="silkNextBtn">下一轮 <span class="material-symbols-outlined">arrow_forward</span></button>
+                                    <button class="sn-next-btn" id="silkNextBtn">下一轮 <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
                                 </div>
 
                                 <!-- 交易底栏（点选货物弹出） -->
@@ -379,12 +392,12 @@
                                                 <span class="sn-sheet-name" id="silkSheetName">—</span>
                                                 <span class="sn-sheet-price" id="silkSheetPrice">单价: -- 两</span>
                                             </div>
-                                            <button class="sn-sheet-close" id="silkSheetClose" aria-label="关闭"><span class="material-symbols-outlined">close</span></button>
+                                            <button class="sn-sheet-close" id="silkSheetClose" aria-label="关闭"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
                                         </div>
                                         <div class="sn-stepper">
-                                            <button id="silkQtyMinus" aria-label="减少"><span class="material-symbols-outlined">remove</span></button>
-                                            <div class="sn-qty"><input type="number" id="silkQtyInput" min="1" value="1"><span>担</span></div>
-                                            <button id="silkQtyPlus" aria-label="增加"><span class="material-symbols-outlined">add</span></button>
+                                            <button id="silkQtyMinus" aria-label="减少"><span class="material-symbols-outlined" aria-hidden="true">remove</span></button>
+                                            <div class="sn-qty"><input type="number" id="silkQtyInput" aria-label="交易数量（担）" min="1" value="1"><span>担</span></div>
+                                            <button id="silkQtyPlus" aria-label="增加"><span class="material-symbols-outlined" aria-hidden="true">add</span></button>
                                         </div>
                                         <div class="sn-sheet-btns">
                                             <button class="sn-sell" id="silkSellBtn">卖出</button>
@@ -412,7 +425,7 @@
                             </div>
                             <div id="silkRankModal" class="silk-rank-modal" style="display:none;">
                                 <div class="silk-rank-modal-box">
-                                    <div class="silk-rank-modal-head"><span>🏆 排行榜</span><button class="silk-rank-close" id="silkRankClose" aria-label="关闭"><span class="material-symbols-outlined">close</span></button></div>
+                                    <div class="silk-rank-modal-head"><span>🏆 排行榜</span><button class="silk-rank-close" id="silkRankClose" aria-label="关闭"><span class="material-symbols-outlined" aria-hidden="true">close</span></button></div>
                                     <div class="silk-mode-pick"><button class="mode-chip active" data-rtab="30">30 轮榜</button><button class="mode-chip" data-rtab="50">50 轮榜</button></div>
                                     <div class="silk-rank-list" id="silkRankModalList"></div>
                                 </div>
@@ -426,15 +439,15 @@
                     <div class="st-content tv-content">
                         <div class="tv-header">
                             <div>
-                                <h1 class="tv-title">热点灵感</h1>
+                                <h2 class="tv-title">热点灵感</h2>
                                 <p class="tv-subtitle">发现今天正在刷屏的内容 · 每日 09:00 自动采集</p>
                             </div>
-                            <button class="tv-filter-btn" id="videoFilterBtn" aria-label="筛选"><span class="material-symbols-outlined">tune</span></button>
+                            <button class="tv-filter-btn" id="videoFilterBtn" aria-label="筛选"><span class="material-symbols-outlined" aria-hidden="true">tune</span></button>
                         </div>
                         <div class="tv-search">
-                            <span class="material-symbols-outlined">search</span>
-                            <input type="text" id="videoSearch" placeholder="搜索当前平台的视频或用户" maxlength="40" autocomplete="off">
-                            <button class="tv-search-clear" id="videoSearchClear" aria-label="清除" style="display:none;"><span class="material-symbols-outlined">close</span></button>
+                            <span class="material-symbols-outlined" aria-hidden="true">search</span>
+                            <input type="text" id="videoSearch" aria-label="搜索视频" placeholder="搜索当前平台的视频或用户" maxlength="40" autocomplete="off">
+                            <button class="tv-search-clear" id="videoSearchClear" aria-label="清除" style="display:none;"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
                         </div>
                         <div class="tv-platforms" id="videoPlatformTabs">
                             <button class="tv-chip active" data-platform="douyin"><span class="pulse-dot"></span>抖音</button>
@@ -442,7 +455,7 @@
                             <button class="tv-chip" data-platform="bilibili">B站</button>
                             <button class="tv-chip" data-platform="xiaohongshu">小红书</button>
                             <button class="tv-chip" data-platform="saved">⭐ 收藏</button>
-                            <button class="tv-chip tv-chip--parse" data-platform="parse"><span class="material-symbols-outlined">auto_awesome</span>解析</button>
+                            <button class="tv-chip tv-chip--parse" data-platform="parse"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span>解析</button>
                         </div>
                         <div class="video-feed" id="videoFeed"></div>
                     </div>
@@ -464,7 +477,7 @@
                             </div>
                             <div class="memo-masonry" id="memoList"></div>
                             <button class="memo-fab" id="memoFab" aria-label="添加备忘录">
-                                <span class="material-symbols-outlined">add</span>
+                                <span class="material-symbols-outlined" aria-hidden="true">add</span>
                             </button>
                         </div>
 
@@ -473,26 +486,26 @@
                             <div class="memo-modal-backdrop" id="memoModalBackdrop"></div>
                             <div class="memo-modal-sheet">
                                 <div class="memo-modal-header">
-                                    <h3 id="memoModalTitle">新建便签</h3>
-                                    <button class="memo-modal-close" id="memoModalClose" aria-label="关闭"><span class="material-symbols-outlined">close</span></button>
+                                    <h2 id="memoModalTitle">新建便签</h2>
+                                    <button class="memo-modal-close" id="memoModalClose" aria-label="关闭"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
                                 </div>
                                 <div class="memo-modal-body">
-                                    <input type="text" id="memoTitleInput" class="st-input" placeholder="标题（选填）" maxlength="40">
+                                    <input type="text" id="memoTitleInput" aria-label="便签标题" class="st-input" placeholder="标题（选填）" maxlength="40">
                                     <div class="memo-tag-select" id="memoTagSelect">
                                         <button class="memo-tag-chip active" data-tag="idea">创意</button>
                                         <button class="memo-tag-chip" data-tag="todo">待办</button>
                                         <button class="memo-tag-chip" data-tag="important">重要</button>
                                         <button class="memo-tag-chip" data-tag="general">普通</button>
                                     </div>
-                                    <textarea id="memoContentInput" class="st-input st-textarea" placeholder="写点什么..." rows="4" maxlength="1200"></textarea>
+                                    <textarea id="memoContentInput" aria-label="便签内容" class="st-input st-textarea" placeholder="写点什么…" rows="4" maxlength="1200"></textarea>
                                     <div class="memo-image-preview" id="memoImagePreview"></div>
                                     <div class="memo-modal-actions">
                                         <label class="memo-image-btn" for="memoImageInput">
-                                            <span class="material-symbols-outlined">image</span>添加图片
+                                            <span class="material-symbols-outlined" aria-hidden="true">image</span>添加图片
                                         </label>
                                         <input type="file" id="memoImageInput" accept="image/*" style="display:none;">
                                         <button class="memo-image-btn" id="memoTodoLineBtn" type="button">
-                                            <span class="material-symbols-outlined">check_box</span>添加待办
+                                            <span class="material-symbols-outlined" aria-hidden="true">check_box</span>添加待办
                                         </button>
                                     </div>
                                 </div>
@@ -522,8 +535,8 @@
                                 <button class="quick-chip" data-q="整理一下我的创作思路">梳理思路</button>
                             </div>
                             <div class="ai-input-bar">
-                                <textarea id="aiInput" placeholder="问问 AI 助手..." rows="1" maxlength="2000"></textarea>
-                                <button class="ai-send" id="aiSendBtn"><span class="material-symbols-outlined">arrow_upward</span></button>
+                                <textarea id="aiInput" aria-label="向 AI 助手提问" placeholder="问问 AI 助手…" rows="1" maxlength="2000"></textarea>
+                                <button class="ai-send" id="aiSendBtn" aria-label="发送"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></button>
                             </div>
                         </div>
                     </div>
@@ -535,12 +548,12 @@
                         <div class="settings-theme-card st-card st-card--hero st-card--press" id="settingsThemeCard">
                             <div class="settings-theme-layer settings-theme-day" id="themeDayLayer">
                                 <div class="settings-theme-preview">
-                                    <div></div><span class="material-symbols-outlined">light_mode</span>
+                                    <div></div><span class="material-symbols-outlined" aria-hidden="true">light_mode</span>
                                 </div>
                                 <p>日间模式</p>
                             </div>
                             <div class="settings-theme-layer settings-theme-night active" id="themeNightLayer">
-                                <div class="settings-theme-preview"><div></div><span class="material-symbols-outlined">dark_mode</span></div>
+                                <div class="settings-theme-preview"><div></div><span class="material-symbols-outlined" aria-hidden="true">dark_mode</span></div>
                                 <p>夜间模式</p>
                             </div>
                             <div class="settings-theme-badge"><span class="pulse"></span>点击切换</div>
@@ -548,17 +561,17 @@
                         <div class="settings-section">
                             <span class="st-label" style="margin:1rem 0 .5rem .5rem;display:block;">设置项</span>
                             <div class="st-card" style="padding:.5rem;">
-                                <button class="settings-row" id="settingsApiBtn"><span class="material-symbols-outlined">api</span><div><b>API 服务商</b><span>兼容 OpenAI 与 Anthropic</span></div><span class="material-symbols-outlined">chevron_right</span></button>
-                                <button class="settings-row" id="settingsDataBtn"><span class="material-symbols-outlined">database</span><div><b>本地数据</b><span>导出、备份与恢复</span></div><span class="material-symbols-outlined">chevron_right</span></button>
+                                <button class="settings-row" id="settingsApiBtn"><span class="material-symbols-outlined" aria-hidden="true">api</span><div><b>API 服务商</b><span>兼容 OpenAI 与 Anthropic</span></div><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+                                <button class="settings-row" id="settingsDataBtn"><span class="material-symbols-outlined" aria-hidden="true">database</span><div><b>本地数据</b><span>导出、备份与恢复</span></div><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
                             </div>
                         </div>
                         <div class="settings-section">
                             <span class="st-label" style="margin:1rem 0 .5rem .5rem;display:block;">关于</span>
                             <div class="st-card" style="padding:.5rem;">
-                                <div class="settings-row"><span class="material-symbols-outlined">flare</span><div><b>关于夏天</b><span>版本 2.4.1（Stitch 构建）</span></div><span class="material-symbols-outlined">chevron_right</span></div>
+                                <div class="settings-row"><span class="material-symbols-outlined" aria-hidden="true">flare</span><div><b>关于夏天</b><span>版本 2.4.1（Stitch 构建）</span></div><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></div>
                             </div>
                             <div class="settings-about">
-                                <div class="settings-logo"><span class="material-symbols-outlined">spa</span></div>
+                                <div class="settings-logo"><span class="material-symbols-outlined" aria-hidden="true">spa</span></div>
                                 <p class="st-body-sm">为静谧创作而生。</p>
                             </div>
                         </div>
@@ -572,19 +585,19 @@
         <nav id="bottomNav">
             <div class="inner">
                 <button class="st-nav-item active" data-page="words">
-                    <span class="material-symbols-outlined">menu_book</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">menu_book</span>
                     <span>每日单词</span>
                 </button>
                 <button class="st-nav-item" data-page="inspire">
-                    <span class="material-symbols-outlined">extension</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">extension</span>
                     <span>灵感游戏</span>
                 </button>
                 <button class="st-nav-item" data-page="video">
-                    <span class="material-symbols-outlined">movie_edit</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">movie_edit</span>
                     <span>热点视频</span>
                 </button>
                 <button class="st-nav-item" data-page="memo">
-                    <span class="material-symbols-outlined">sticky_note_2</span>
+                    <span class="material-symbols-outlined" aria-hidden="true">sticky_note_2</span>
                     <span>备忘录</span>
                 </button>
             </div>
