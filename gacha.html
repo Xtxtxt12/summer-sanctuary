@@ -2,6 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
+<meta http-equiv="Cache-Control" content="no-cache">
+<!-- build: 2026-12-21 swipe2 pointer-gesture carousel -->
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>星枢模拟器 · 星宿扭蛋抽卡</title>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
@@ -131,15 +133,14 @@ body{
 .result-grid{display:flex; flex-wrap:wrap; justify-content:center; gap:1rem;}
 /* 十连：横向滑动轨道（吸附 + 惯性，中心卡放大） */
 .result-container.ten{width:100%; max-width:none; flex-direction:column; flex-wrap:nowrap; padding:0;}
-.result-track{display:flex; gap:1rem; width:100%; overflow-x:auto; overflow-y:hidden;
-  scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain;
-  touch-action:pan-x; scrollbar-width:none; cursor:grab; user-select:none; -webkit-user-select:none;
-  padding:1.8rem calc(50% - min(32vw,120px)); box-sizing:border-box;}
-.result-track::-webkit-scrollbar{display:none;}
-.result-track.dragging{scroll-snap-type:none; cursor:grabbing;}
-.result-slide{flex:0 0 auto; width:min(64vw,240px); scroll-snap-align:center; will-change:transform,opacity;}
+.result-viewport{width:100%; overflow:hidden; touch-action:none; cursor:grab;
+  user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; outline:none;}
+.result-viewport.dragging{cursor:grabbing;}
+.result-track{display:flex; gap:1rem; width:max-content; will-change:transform;
+  padding:1.8rem calc(50vw - min(32vw,120px)); box-sizing:border-box;}
+.result-slide{flex:0 0 auto; width:min(64vw,240px); will-change:transform,opacity;}
 .result-slide .flip-card{width:100%; height:min(92.8vw,348px,56dvh);}
-.result-slide img{-webkit-user-drag:none;}
+.result-slide img{-webkit-user-drag:none; pointer-events:none;}
 .result-nav{display:flex; align-items:center; gap:.9rem; margin-top:.2rem; z-index:5;}
 .result-arrow{width:2.4rem; height:2.4rem; border-radius:50%; border:1px solid rgba(153,144,119,.35);
   background:rgba(38,42,52,.7); color:var(--on-surface); cursor:pointer; display:flex; align-items:center; justify-content:center;
@@ -677,73 +678,129 @@ function playBurst(rarity) {
 
 /* 十连滑动轨道：中心卡放大、圆点/计数同步、箭头、鼠标拖拽、滚轮、键盘 */
 function initResultCarousel() {
+  const viewport = $('#resultViewport');
   const track = $('#resultTrack');
-  if (!track) return;
+  if (!viewport || !track) return;
   const slides = [...track.children];
   const dots = [...document.querySelectorAll('#resultDots i')];
   const counter = $('#resultCount');
   const hint = $('#resultHint');
-  let ticking = false;
-  function update() {
-    ticking = false;
-    const mid = track.scrollLeft + track.clientWidth / 2;
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let step = 0, maxOffset = 0, offset = 0, index = 0, interacted = false;
+  let animId = 0;
+
+  function measure() {
+    if (slides.length > 1) step = slides[1].offsetLeft - slides[0].offsetLeft;
+    else step = slides[0] ? slides[0].offsetWidth : 0;
+    maxOffset = step * (slides.length - 1);
+  }
+  function render() {
+    track.style.transform = 'translate3d(' + (-offset).toFixed(1) + 'px,0,0)';
+    const vw = viewport.clientWidth;
     let best = 0, bestD = Infinity;
     slides.forEach((s, i) => {
-      const c = s.offsetLeft + s.offsetWidth / 2;
-      const d = Math.abs(c - mid);
-      const k = Math.max(0, 1 - d / s.offsetWidth);
+      const center = s.offsetLeft + s.offsetWidth / 2 - offset;
+      const d = Math.abs(center - vw / 2);
+      const k = Math.max(0, 1 - d / (s.offsetWidth || 1));
       s.style.transform = 'scale(' + (0.88 + 0.12 * k).toFixed(3) + ')';
       s.style.opacity = (0.55 + 0.45 * k).toFixed(3);
       if (d < bestD) { bestD = d; best = i; }
     });
+    index = best;
     dots.forEach((d, i) => d.classList.toggle('on', i === best));
     if (counter) counter.textContent = (best + 1) + ' / ' + slides.length;
-    track.dataset.index = best;
+    viewport.dataset.index = best;
   }
-  track.addEventListener('scroll', () => {
-    if (hint && track.scrollLeft > 24) hint.classList.add('gone');
-    if (!ticking) { ticking = true; requestAnimationFrame(update); }
-  }, { passive: true });
-  update();
+  function animateTo(target, dur) {
+    cancelAnimationFrame(animId);
+    target = Math.max(0, Math.min(maxOffset, target));
+    if (reduceMotion || !dur) { offset = target; render(); return; }
+    const from = offset, t0 = performance.now();
+    const tick = now => {
+      const p = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - p, 3);
+      offset = from + (target - from) * e;
+      render();
+      if (p < 1) animId = requestAnimationFrame(tick);
+    };
+    animId = requestAnimationFrame(tick);
+  }
   const go = i => {
     i = Math.max(0, Math.min(slides.length - 1, i));
-    const s = slides[i];
-    track.scrollTo({ left: s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: 'smooth' });
+    animateTo(i * step, 380);
   };
   const prev = $('#resultPrev'), next = $('#resultNext');
-  if (prev) prev.onclick = () => go((+track.dataset.index || 0) - 1);
-  if (next) next.onclick = () => go((+track.dataset.index || 0) + 1);
-  track.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); go((+track.dataset.index || 0) - 1); }
-    if (e.key === 'ArrowRight') { e.preventDefault(); go((+track.dataset.index || 0) + 1); }
+  if (prev) prev.onclick = () => { interacted = true; go(index - 1); };
+  if (next) next.onclick = () => { interacted = true; go(index + 1); };
+  viewport.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(index - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(index + 1); }
   });
-  /* 桌面鼠标拖拽（触摸走原生滚动 + 惯性） */
-  let down = false, startX = 0, startL = 0;
-  track.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'touch') return;
-    down = true; startX = e.clientX; startL = track.scrollLeft;
-    track.classList.add('dragging');
-    track.setPointerCapture(e.pointerId);
+
+  /* 手势拖拽：触摸与鼠标同一套 Pointer Events 逻辑，不依赖原生滚动 */
+  let dragging = false, startX = 0, startOffset = 0, lastX = 0, lastT = 0, velocity = 0, moved = 0;
+  viewport.addEventListener('pointerdown', e => {
+    dragging = true; moved = 0; velocity = 0;
+    startX = lastX = e.clientX; startOffset = offset; lastT = performance.now();
+    cancelAnimationFrame(animId);
+    viewport.classList.add('dragging');
+    try { viewport.setPointerCapture(e.pointerId); } catch (_) {}
   });
-  track.addEventListener('pointermove', e => {
-    if (!down) return;
-    track.scrollLeft = startL - (e.clientX - startX);
+  viewport.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - startX;
+    moved = Math.max(moved, Math.abs(dx));
+    const now = performance.now();
+    if (now > lastT) {
+      const v = (lastX - e.clientX) / (now - lastT);                    /* px/ms，正值=向左滑 */
+      velocity = Math.max(-2.5, Math.min(2.5, velocity * 0.7 + v * 0.3));
+    }
+    lastX = e.clientX; lastT = now;
+    let nextOffset = startOffset - dx;
+    if (nextOffset < 0) nextOffset *= 0.35;                              /* 边缘橡皮筋 */
+    if (nextOffset > maxOffset) nextOffset = maxOffset + (nextOffset - maxOffset) * 0.35;
+    offset = nextOffset;
+    render();
   });
   const endDrag = () => {
-    if (!down) return;
-    down = false;
-    track.classList.remove('dragging');
-    go(+track.dataset.index || 0);
-  };
-  track.addEventListener('pointerup', endDrag);
-  track.addEventListener('pointercancel', endDrag);
-  /* 桌面滚轮纵向转横向 */
-  track.addEventListener('wheel', e => {
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      e.preventDefault();
-      track.scrollLeft += e.deltaY;
+    if (!dragging) return;
+    dragging = false;
+    viewport.classList.remove('dragging');
+    if (moved > 6) {
+      interacted = true;
+      if (hint) hint.classList.add('gone');
     }
+    const projected = offset + velocity * 180;                           /* 惯性投影后吸附 */
+    go(Math.round(projected / (step || 1)));
+  };
+  viewport.addEventListener('pointerup', endDrag);
+  viewport.addEventListener('pointercancel', endDrag);
+  viewport.addEventListener('click', e => {
+    if (moved > 6) { e.stopPropagation(); e.preventDefault(); moved = 0; }
+  }, true);
+  /* 桌面滚轮：纵向转逐张切换 */
+  let wheelLock = 0;
+  viewport.addEventListener('wheel', e => {
+    e.preventDefault();
+    const now = performance.now();
+    if (now - wheelLock < 320) return;
+    const d = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (Math.abs(d) < 4) return;
+    wheelLock = now;
+    go(index + (d > 0 ? 1 : -1));
   }, { passive: false });
+  window.addEventListener('resize', () => { measure(); offset = index * step; render(); });
+
+  measure();
+  offset = 0;
+  render();
+  requestAnimationFrame(() => { measure(); render(); });
+  /* 翻完后轻 nudging 提示可滑动（openResult 调用） */
+  viewport._peek = () => {
+    if (interacted || index !== 0 || reduceMotion) return;
+    animateTo(54, 320);
+    setTimeout(() => { if (!interacted && !dragging) animateTo(0, 380); }, 520);
+  };
 }
 
 function openResult(html, rarity) {
@@ -794,13 +851,8 @@ function openResult(html, rarity) {
       delay: 620 + cards.length * 210,
       easing: 'easeOutCubic'
     });
-    const track = container.querySelector('.result-track');
-    if (track) setTimeout(() => {
-      if (track.scrollLeft < 4) {
-        track.scrollBy({ left: 54, behavior: 'smooth' });
-        setTimeout(() => { if (track.scrollLeft < 90) track.scrollTo({ left: 0, behavior: 'smooth' }); }, 520);
-      }
-    }, 620 + cards.length * 210 + 650);
+    const vp = container.querySelector('#resultViewport');
+    if (vp && vp._peek) setTimeout(() => vp._peek(), 620 + cards.length * 210 + 650);
   } else {
     cards.forEach((c, i) => setTimeout(() => c.classList.add('flipped'), 500 + i * 200));
   }
@@ -845,7 +897,7 @@ function doDrawTen() {
     const maxR = cards.reduce((m,c)=> rarityKeys.indexOf(c.rarity) > rarityKeys.indexOf(m) ? c.rarity : m, 'N');
     const slides = cards.map(c => '<div class="result-slide">' + renderResultCard(c, false) + '</div>').join('');
     const dots = cards.map(() => '<i></i>').join('');
-    const html = '<div class="result-track" id="resultTrack" tabindex="0" aria-label="十连抽结果，左右滑动查看">' + slides + '</div>'
+    const html = '<div class="result-viewport" id="resultViewport" tabindex="0" aria-label="十连抽结果，左右滑动查看"><div class="result-track" id="resultTrack">' + slides + '</div></div>'
       + '<div class="result-nav">'
       + '<button class="result-arrow" id="resultPrev" aria-label="上一张"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>'
       + '<div class="result-dots" id="resultDots">' + dots + '</div>'
