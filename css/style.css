@@ -1847,3 +1847,81 @@ h1, h2, h3,
 @media (prefers-reduced-motion: reduce) {
   .wl-ring-fill, .wl-session-bar span { transition: none; }
 }
+
+/* ============================================================
+   词汇本适配 + 弹窗可关闭修复（2026-12-21）
+   根因：grid 1fr 的最小宽度被 input 默认尺寸撑破；
+   弹窗卡片 max-height:88vh + 底部导航留白超过可视高度，
+   标题与关闭按钮被顶出屏幕且无法滚回。
+   ============================================================ */
+/* 我的词汇本：表单不溢出 + Todoist 卡片化 */
+#wordbookListView { min-width: 0; max-width: 100%; }
+.wordbook-add-bar {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  width: 100%; max-width: 100%;
+  background: var(--st-surface);
+  border: 1px solid var(--td-hairline);
+  border-radius: var(--st-radius-hero);
+  box-shadow: var(--st-shadow-medium);
+  margin-bottom: 1rem;
+}
+.wordbook-add-bar input {
+  width: 100%; min-width: 0;
+  border: 1px solid var(--td-hairline);
+  border-radius: 0.625rem;
+  font-size: .9375rem;
+}
+.wordbook-add-bar .btn-primary { min-width: 0; }
+.wordbook-list { min-width: 0; }
+.wordbook-list .empty-state {
+  background: var(--st-surface);
+  border: 1px solid var(--td-hairline);
+  border-radius: var(--st-radius-hero);
+  box-shadow: var(--st-shadow-soft);
+}
+.wordbook-item {
+  background: var(--st-surface);
+  border: 1px solid var(--td-hairline);
+  border-radius: var(--st-radius-xl);
+  box-shadow: var(--st-shadow-soft);
+  min-width: 0; max-width: 100%;
+}
+/* 同页窄屏防溢出：标签行/工具栏/搜索框 */
+.tab-row, .essay-cat-filter { max-width: 100%; }
+.essay-search { min-width: 0; }
+.essay-toolbar .btn-ghost, .essay-toolbar .btn-primary { flex-shrink: 0; }
+
+/* 弹窗：卡片不超可视高度，标题/页脚固定，正文内部滚动 */
+.modal-overlay { padding: 1rem 0 calc(var(--st-nav-h) + 0.75rem); }
+.modal-card {
+  display: flex; flex-direction: column;
+  max-height: calc(100dvh - var(--st-nav-h) - 2rem);
+  overflow: hidden;
+}
+.modal-header { flex: 0 0 auto; }
+.modal-body {
+  flex: 1 1 auto; min-height: 0;
+  overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.modal-footer { flex: 0 0 auto; }
+.modal-close { flex-shrink: 0; cursor: pointer; }
+
+/* 分类管理：新增行横排、行内不裁切 */
+.modal-body .add-bar {
+  flex-direction: row; align-items: center;
+  padding: 0; background: none; box-shadow: none; backdrop-filter: none;
+}
+.modal-body .add-bar .st-input { flex: 1 1 auto; min-width: 0; width: auto; }
+.modal-body .add-bar .btn-primary { flex: 0 0 auto; }
+.essay-cat-row { min-width: 0; max-width: 100%; }
+.essay-cat-order { flex: 0 0 auto; }
+.essay-cat-rename {
+  flex: 1 1 auto; min-width: 0; width: auto;
+  border: 1px solid var(--td-hairline);
+  background: var(--st-surface);
+  color: var(--st-on-surface);
+  border-radius: 999px; padding: .45rem .8rem;
+  font-size: .875rem; font-weight: 600;
+}
+.essay-cat-row .icon-btn { flex: 0 0 auto; }
