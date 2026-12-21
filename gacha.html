@@ -6,6 +6,7 @@
 <title>星枢模拟器 · 星宿扭蛋抽卡</title>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@100..900&family=Noto+Serif:wght@100..900&family=Space+Grotesk:wght@100..900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
 <style>
 /* ===== 主题变量（深色宇宙金） ===== */
 :root{
@@ -662,7 +663,45 @@ function openResult(html, rarity) {
   if (rarity === 'UR') $('#urBurstId').classList.add('active');
   playBurst(rarity);
   const cards = container.querySelectorAll('.flip-card');
-  cards.forEach((c, i) => setTimeout(() => c.classList.add('flipped'), 500 + i * 200));
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof window.anime === 'function' && !reduceMotion) {
+    const GLOW = { SR:'rgba(215,186,255,.85)', SSR:'rgba(255,215,0,.9)', UR:'rgba(255,128,171,.95)', METEOR:'rgba(0,229,255,.9)' };
+    anime.set(cards, { opacity: 0, translateY: 34, scale: .82 });
+    anime({
+      targets: cards,
+      opacity: [0, 1],
+      translateY: [34, 0],
+      scale: [.82, 1],
+      duration: 560,
+      delay: anime.stagger(110, { start: 120 }),
+      easing: 'easeOutBack',
+      complete: () => cards.forEach(c => { c.style.transform = ''; c.style.opacity = ''; })
+    });
+    cards.forEach((c, i) => setTimeout(() => {
+      c.classList.add('flipped');
+      const front = c.querySelector('.fc-front');
+      const glow = GLOW[[...c.classList].find(k => k.startsWith('rarity-'))?.slice(7)];
+      if (front && glow) {
+        anime({
+          targets: front,
+          boxShadow: ['0 0 0px ' + glow, '0 0 46px ' + glow, '0 0 22px ' + glow],
+          scale: [1, 1.045, 1],
+          duration: 1150,
+          easing: 'easeOutCubic'
+        });
+      }
+    }, 620 + i * 210));
+    anime({
+      targets: ['#resultClose', '#drawAgain'],
+      opacity: [0, 1],
+      translateY: [12, 0],
+      duration: 420,
+      delay: 620 + cards.length * 210,
+      easing: 'easeOutCubic'
+    });
+  } else {
+    cards.forEach((c, i) => setTimeout(() => c.classList.add('flipped'), 500 + i * 200));
+  }
 }
 
 function closeResult() {
