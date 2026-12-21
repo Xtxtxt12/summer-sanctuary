@@ -129,6 +129,28 @@ body{
 .result-backdrop.rarity-METEOR{background:radial-gradient(circle at 50% 45%, rgba(0,229,255,.38), rgba(10,14,23,.96) 70%);}
 .result-container{position:relative; z-index:2; display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:1rem; max-width:1100px; padding:1rem;}
 .result-grid{display:flex; flex-wrap:wrap; justify-content:center; gap:1rem;}
+/* 十连：横向滑动轨道（吸附 + 惯性，中心卡放大） */
+.result-container.ten{width:100%; max-width:none; flex-direction:column; flex-wrap:nowrap; padding:0;}
+.result-track{display:flex; gap:1rem; width:100%; overflow-x:auto; overflow-y:hidden;
+  scroll-snap-type:x mandatory; -webkit-overflow-scrolling:touch; overscroll-behavior-x:contain;
+  touch-action:pan-x; scrollbar-width:none; cursor:grab; user-select:none; -webkit-user-select:none;
+  padding:1.8rem calc(50% - min(32vw,120px)); box-sizing:border-box;}
+.result-track::-webkit-scrollbar{display:none;}
+.result-track.dragging{scroll-snap-type:none; cursor:grabbing;}
+.result-slide{flex:0 0 auto; width:min(64vw,240px); scroll-snap-align:center; will-change:transform,opacity;}
+.result-slide .flip-card{width:100%; height:min(92.8vw,348px,56dvh);}
+.result-slide img{-webkit-user-drag:none;}
+.result-nav{display:flex; align-items:center; gap:.9rem; margin-top:.2rem; z-index:5;}
+.result-arrow{width:2.4rem; height:2.4rem; border-radius:50%; border:1px solid rgba(153,144,119,.35);
+  background:rgba(38,42,52,.7); color:var(--on-surface); cursor:pointer; display:flex; align-items:center; justify-content:center;
+  backdrop-filter:blur(10px); transition:.2s;}
+.result-arrow:hover{color:var(--primary); border-color:var(--primary);}
+.result-dots{display:flex; gap:.4rem; align-items:center;}
+.result-dots i{width:.42rem; height:.42rem; border-radius:999px; background:rgba(255,255,255,.28); transition:.25s;}
+.result-dots i.on{width:1.15rem; background:var(--primary-fixed);}
+.result-count{font-size:.78rem; color:var(--on-surface-variant); font-family:'Space Grotesk',sans-serif; min-width:2.6rem; text-align:center;}
+.result-hint{margin-top:.45rem; font-size:.72rem; letter-spacing:.14em; color:var(--on-surface-variant); opacity:.75; transition:opacity .4s;}
+.result-hint.gone{opacity:0;}
 .result-skip{position:absolute; top:5.5rem; right:1.5rem; z-index:5; padding:.5rem 1.2rem; border-radius:999px;
   border:1px solid rgba(153,144,119,.3); background:rgba(38,42,52,.7); color:var(--on-surface-variant); font-size:.8rem; cursor:pointer; backdrop-filter:blur(10px);}
 .result-skip:hover{color:var(--primary); border-color:var(--primary);}
@@ -653,13 +675,86 @@ function playBurst(rarity) {
   else if (rarity === 'METEOR') burst.classList.add('meteor');
 }
 
+/* 十连滑动轨道：中心卡放大、圆点/计数同步、箭头、鼠标拖拽、滚轮、键盘 */
+function initResultCarousel() {
+  const track = $('#resultTrack');
+  if (!track) return;
+  const slides = [...track.children];
+  const dots = [...document.querySelectorAll('#resultDots i')];
+  const counter = $('#resultCount');
+  const hint = $('#resultHint');
+  let ticking = false;
+  function update() {
+    ticking = false;
+    const mid = track.scrollLeft + track.clientWidth / 2;
+    let best = 0, bestD = Infinity;
+    slides.forEach((s, i) => {
+      const c = s.offsetLeft + s.offsetWidth / 2;
+      const d = Math.abs(c - mid);
+      const k = Math.max(0, 1 - d / s.offsetWidth);
+      s.style.transform = 'scale(' + (0.88 + 0.12 * k).toFixed(3) + ')';
+      s.style.opacity = (0.55 + 0.45 * k).toFixed(3);
+      if (d < bestD) { bestD = d; best = i; }
+    });
+    dots.forEach((d, i) => d.classList.toggle('on', i === best));
+    if (counter) counter.textContent = (best + 1) + ' / ' + slides.length;
+    track.dataset.index = best;
+  }
+  track.addEventListener('scroll', () => {
+    if (hint && track.scrollLeft > 24) hint.classList.add('gone');
+    if (!ticking) { ticking = true; requestAnimationFrame(update); }
+  }, { passive: true });
+  update();
+  const go = i => {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    const s = slides[i];
+    track.scrollTo({ left: s.offsetLeft - (track.clientWidth - s.offsetWidth) / 2, behavior: 'smooth' });
+  };
+  const prev = $('#resultPrev'), next = $('#resultNext');
+  if (prev) prev.onclick = () => go((+track.dataset.index || 0) - 1);
+  if (next) next.onclick = () => go((+track.dataset.index || 0) + 1);
+  track.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go((+track.dataset.index || 0) - 1); }
+    if (e.key === 'ArrowRight') { e.preventDefault(); go((+track.dataset.index || 0) + 1); }
+  });
+  /* 桌面鼠标拖拽（触摸走原生滚动 + 惯性） */
+  let down = false, startX = 0, startL = 0;
+  track.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'touch') return;
+    down = true; startX = e.clientX; startL = track.scrollLeft;
+    track.classList.add('dragging');
+    track.setPointerCapture(e.pointerId);
+  });
+  track.addEventListener('pointermove', e => {
+    if (!down) return;
+    track.scrollLeft = startL - (e.clientX - startX);
+  });
+  const endDrag = () => {
+    if (!down) return;
+    down = false;
+    track.classList.remove('dragging');
+    go(+track.dataset.index || 0);
+  };
+  track.addEventListener('pointerup', endDrag);
+  track.addEventListener('pointercancel', endDrag);
+  /* 桌面滚轮纵向转横向 */
+  track.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      track.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+}
+
 function openResult(html, rarity) {
   const layer = $('#resultLayer');
   const container = $('#resultContainer');
   const backdrop = $('#resultBackdrop');
   container.innerHTML = html;
+  container.classList.toggle('ten', !!container.querySelector('.result-track'));
   backdrop.className = 'result-backdrop rarity-' + rarity;
   layer.classList.add('active');
+  initResultCarousel();
   if (rarity === 'UR') $('#urBurstId').classList.add('active');
   playBurst(rarity);
   const cards = container.querySelectorAll('.flip-card');
@@ -699,6 +794,13 @@ function openResult(html, rarity) {
       delay: 620 + cards.length * 210,
       easing: 'easeOutCubic'
     });
+    const track = container.querySelector('.result-track');
+    if (track) setTimeout(() => {
+      if (track.scrollLeft < 4) {
+        track.scrollBy({ left: 54, behavior: 'smooth' });
+        setTimeout(() => { if (track.scrollLeft < 90) track.scrollTo({ left: 0, behavior: 'smooth' }); }, 520);
+      }
+    }, 620 + cards.length * 210 + 650);
   } else {
     cards.forEach((c, i) => setTimeout(() => c.classList.add('flipped'), 500 + i * 200));
   }
@@ -741,7 +843,16 @@ function doDrawTen() {
     state.draws += 10; saveState();
     $('#nebulaCore').classList.remove('speed-up');
     const maxR = cards.reduce((m,c)=> rarityKeys.indexOf(c.rarity) > rarityKeys.indexOf(m) ? c.rarity : m, 'N');
-    const html = '<div class="result-grid">' + cards.map(c => renderResultCard(c, false)).join('') + '</div>';
+    const slides = cards.map(c => '<div class="result-slide">' + renderResultCard(c, false) + '</div>').join('');
+    const dots = cards.map(() => '<i></i>').join('');
+    const html = '<div class="result-track" id="resultTrack" tabindex="0" aria-label="十连抽结果，左右滑动查看">' + slides + '</div>'
+      + '<div class="result-nav">'
+      + '<button class="result-arrow" id="resultPrev" aria-label="上一张"><span class="material-symbols-outlined" aria-hidden="true">chevron_left</span></button>'
+      + '<div class="result-dots" id="resultDots">' + dots + '</div>'
+      + '<span class="result-count" id="resultCount">1 / 10</span>'
+      + '<button class="result-arrow" id="resultNext" aria-label="下一张"><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>'
+      + '</div>'
+      + '<div class="result-hint" id="resultHint">← 左右滑动查看 →</div>';
     openResult(html, maxR);
     isDrawing = false;
     $('#drawOnce').disabled = false; $('#drawTen').disabled = false;
